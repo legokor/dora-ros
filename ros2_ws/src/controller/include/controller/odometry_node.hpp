@@ -7,7 +7,6 @@
 #include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
 #include "geometry_msgs/msg/transform_stamped.hpp"
 #include "geometry_msgs/msg/twist_stamped.hpp"
-#include "geometry_msgs/msg/twist.hpp"
 #include "nav_msgs/msg/odometry.hpp"
 
 #include <string>
@@ -35,7 +34,8 @@ namespace dora {
         float th_total = 0;
         rclcpp::Time last_time;
 	
-	double encoder_scale = declare_parameter<double>("encoder_scale", 0.05782);
+	double movement_scale = declare_parameter<double>("movement_scale", 0.05782);
+	double rotation_scale = declare_parameter<double>("rotation_scale", 0.02782);
 
         // Ros communication:
         rclcpp::Subscription<geometry_msgs::msg::TwistStamped>::SharedPtr speed_subscriber;

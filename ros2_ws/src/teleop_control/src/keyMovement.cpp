@@ -3,7 +3,7 @@
 #include "rclcpp/utilities.hpp"
 #include <chrono>
 
-using Twist = geometry_msgs::msg::Twist;
+using TwistStamped = geometry_msgs::msg::TwistStamped;
 using KeyMsg = teleop_control::msg::KeyInputMsg;
 using namespace rclcpp;
 using namespace std::chrono_literals;
@@ -12,7 +12,7 @@ using namespace std::chrono_literals;
 KeyMovementNode::KeyMovementNode() : Node("key_movement_node") {
     key_subscriber = create_subscription<KeyMsg>("key_teleop_control", 10,
 			[this](KeyMsg::SharedPtr msg) {ChangeSpeed(msg);});
-    movement_publisher = create_publisher<Twist>("cmd_vel", 10);
+    movement_publisher = create_publisher<TwistStamped>("cmd_vel", 10);
     timer = create_wall_timer(50ms, [this]() {PublishSpeed();});
 }
 
@@ -55,10 +55,10 @@ void KeyMovementNode::PublishSpeed() {
     angSpeed = std::clamp(angSpeed, -absAngLimit, absAngLimit);
     
     // Generating message
-    auto new_msg = Twist();
-    new_msg.linear.x = linSpeed;
-    new_msg.linear.y = strafeSpeed;
-    new_msg.angular.z = angSpeed;
+    auto new_msg = TwistStamped();
+    new_msg.twist.linear.x = linSpeed;
+    new_msg.twist.linear.y = strafeSpeed;
+    new_msg.twist.angular.z = angSpeed;
     
     // Publishing
     movement_publisher->publish(new_msg);

@@ -1,7 +1,7 @@
 #include "distance_control.hpp"
 
 Distance_Control_Node::Distance_Control_Node() : Node("distance_controller") {
-    twist_publisher = create_publisher<Twist>("cmd_vel", 10);
+    twist_publisher = create_publisher<TwistStamped>("cmd_vel", 10);
     scan_subscriber = create_subscription<LaserScan>("scan", 10,
         [this](LaserScan::SharedPtr msg) {ProcessLaserScan(msg);});
     toggle_service = create_service<SetBool>("set_state",
@@ -13,60 +13,56 @@ Distance_Control_Node::Distance_Control_Node() : Node("distance_controller") {
 };
 
 void Distance_Control_Node::ProcessLaserScan(LaserScan::SharedPtr& msg) {
-    if (!isOn) return;
+    if (!active) return;
     
-    // Filtering errors and reflecting ray lengths.
-    std::vector<float>& ranges = msg->ranges;
-    for (float& range : ranges) {
-        if (std::isfinite(range) && range < msg->range_max && range > msg->range_min)
-            range = std::clamp(msg->range_max - range, msg->range_min, msg->range_max);
-        else 
-            range = msg->range_min;
+    const std::complex<float> step = std::polar(1.0f, msg->angle_increment);
+    std::complex<float> dir = std::polar(1.0f, msg->angle_min + rotationShift);
+    std::complex<float> sumDir = std::polar(0.0f, 0.0f);
+    
+    if (maxDistance > msg->range_max) maxDistance = msg->range_max;
+    if (minDistance > msg->range_min) minDistance = msg->range_min;
+    
+    size_t i = 0, pointCount = 0; 
+    while (i < msg->ranges.size()) {
+        float range = msg->ranges[i];
+        if (std::isfinite(range) && range < maxDistance && range > minDistance) {
+			sumDir += range * dir;
+			pointCount++;
+        }
+        dir *= step;
+        i++;
     }
     
-    const float closest_total = std::accumulate(ranges.begin(), ranges.end(), 0.0);
-    const float closest = *std::max_element(ranges.begin(), ranges.end());
-    const float speedMagnitude = CalcSpeed(closest);
+    std::complex<float> avgMoveVec = std::polar(0.0f, 0.0f);
+    if (pointCount != 0) {
+		std::complex<float> avgMoveVec = sumDir / ((float) pointCount);
+		avgMoveVec *= TransformSpeed(abs(avgMoveVec))/abs(avgMoveVec);
+	}
     
-    // Constructing degree array using vectorisation, then calculating
-    std::vector<float> degrees(ranges.size());
-    std::iota(degrees.begin(), degrees.end(), 0.0);
-    
-    // Making a weighted average.
-    float weighted_degree = std::inner_product(
-        degrees.begin(), degrees.end(), ranges.begin(), 0.0)
-        * msg->angle_increment / closest_total;
-    float degree = msg->angle_min + CalcDegree(weighted_degree);
-    
-    SendTwist(degree, speedMagnitude);
+    SendTwist(avgMoveVec.real(), avgMoveVec.imag());
 }
 
-inline float Distance_Control_Node::CalcDegree(float degree) {
-	return degree + M_PI/2.0f; // rotating 90 degrees, don't ask me why.
+inline float Distance_Control_Node::TransformSpeed(float distance) {
+    float speedScale = std::clamp((distance-minDistance)/(maxDistance-minDistance), 0.0f, 1.0f)-1.0f;
+    // Clearing drift at low values
+    if (abs(speedScale) < clearLimit) speedScale = 0.0f;
+    return speedScale;
 }
 
-inline float Distance_Control_Node::CalcSpeed(float distance) {
-    return std::clamp((distance-minDistance)/(maxDistance-minDistance), 0.0f, 1.0f);
-}
-
-void Distance_Control_Node::SendTwist(const float degree, const float magnitude) {
-    float new_x = std::clamp(cosf(degree) * magnitude, -1.0f, 1.0f);
-    float new_y = std::clamp(sinf(degree) * magnitude, -1.0f, 1.0f);
+void Distance_Control_Node::SendTwist(float xDir, float yDir) {
+    auto msg = TwistStamped();
     
-    // Clearing at low values:
-    if (abs(new_x) < clearLimit) new_x = 0.0f;
-    if (abs(new_y) < clearLimit) new_y = 0.0f;
+    if (abs(xDir) < clearLimit) xDir = 0.0f;
+    if (abs(yDir) < clearLimit) yDir = 0.0f;
     
-    auto msg = Twist();
-    
-    msg.linear.x = new_x;
-    msg.linear.y = new_y;
+    msg.twist.linear.x = xDir;
+    msg.twist.linear.y = yDir;
     
     twist_publisher->publish(msg);
 }
 
 inline void Distance_Control_Node::SwitchToggle(bool state) {
-    isOn = state;
+    active = state;
 }
 
 Distance_Control_Node::~Distance_Control_Node() {

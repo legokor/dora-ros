@@ -23,7 +23,7 @@
 #include <vector>
 
 // #define DEBUG_WITHOUT_UART
-#define DEBUG_CERR
+// #define DEBUG_CERR
 
 // CHANGE ezek a függvények
 // wrapper around std::cerr which can be turned on with defining DEBUG_CERR

@@ -8,7 +8,6 @@
 #include <string>
 #include <variant>
 
-using Twist = geometry_msgs::msg::Twist;
 using TwistStamped = geometry_msgs::msg::TwistStamped;
 
 using namespace dora;
@@ -16,7 +15,7 @@ using namespace dora;
 ControllerNode::ControllerNode() : Node("uart_handler_node"), uart("/dev/ttyUSB1", B115200) {
 
     // Initialising publishers and subscribers
-    velocity_subscriber = create_subscription<Twist>("cmd_vel", 10, [this](Twist::SharedPtr t) { sendTwist(t); });
+    velocity_subscriber = create_subscription<TwistStamped>("cmd_vel", 10, [this](TwistStamped::SharedPtr t) { sendTwist(t); });
     twist_publisher = create_publisher<TwistStamped>("encoder_speed", 10);
     
     // Starting IO thread
@@ -31,7 +30,7 @@ ControllerNode::ControllerNode() : Node("uart_handler_node"), uart("/dev/ttyUSB1
                     RCLCPP_ERROR(get_logger(), "Stopped receiving messages from UART.");
                     break;
                 } else {
-                    RCLCPP_ERROR(get_logger(), "UART read failed: %s", msg.error().c_str());
+                    // RCLCPP_ERROR(get_logger(), "UART read failed: %s", msg.error().c_str());
                 }
             }
         }
@@ -40,8 +39,8 @@ ControllerNode::ControllerNode() : Node("uart_handler_node"), uart("/dev/ttyUSB1
     RCLCPP_INFO(get_logger(), "Controller node initialized succesfully");
 }
 
-void ControllerNode::sendTwist(const Twist::SharedPtr& msg) {
-    uart.sendSpeedCommand(msg->linear.x, msg->linear.y, msg->angular.z);
+void ControllerNode::sendTwist(const TwistStamped::SharedPtr& msg) {
+    uart.sendSpeedCommand(msg->twist.linear.x, msg->twist.linear.y, msg->twist.angular.z);
 }
 
 void ControllerNode::publishMeasure(const SpeedData& msg) {
@@ -52,7 +51,7 @@ void ControllerNode::publishMeasure(const SpeedData& msg) {
     newmsg.twist.linear.y = y;
     newmsg.twist.angular.z = th;
     
-    newmsg.header.stamp = this->get_clock()->now();
+    newmsg.header.stamp = this->get_clock()->now() + rclcpp::Duration::from_seconds(0.3);
 
     twist_publisher->publish(newmsg);
 }

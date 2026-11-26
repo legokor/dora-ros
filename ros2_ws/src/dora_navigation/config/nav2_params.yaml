@@ -14,6 +14,7 @@ bt_navigator:
     enable_groot_monitoring: True
     groot_zmq_publisher_port: 1666
     groot_zmq_server_port: 1667
+    transform_tolerance: 0.5
 
 # Rclcpp node of BT nav.
 bt_navigator_rclcpp_node:
@@ -24,6 +25,7 @@ bt_navigator_rclcpp_node:
 # Controls the stack's Twist msg output. Can be fine tuned for different scenarios 
 controller_server:
   ros__parameters:
+    transform_tolerance: 0.5
     odom_topic: "/odom"
     use_sim_time: False
     controller_frequency: 20.0
@@ -111,6 +113,7 @@ local_costmap:
     resolution: 0.025
     robot_radius: 0.22
     plugins: ["voxel_layer", "inflation_layer"]
+    transform_tolerance: 0.5
     inflation_layer:
       plugin: "nav2_costmap_2d::InflationLayer"
       cost_scaling_factor: 3.0
@@ -160,6 +163,7 @@ global_costmap:
     resolution: 0.05
     track_unknown_space: true
     plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
+    transform_tolerance: 0.5
     obstacle_layer:
       plugin: "nav2_costmap_2d::ObstacleLayer"
       enabled: True
@@ -196,6 +200,7 @@ map_server:
   ros__parameters:
     use_sim_time: False
     yaml_filename: "map.yaml"
+    transform_tolerance: 0.5
 
 # Saves the map created by SLAM
 map_saver:
@@ -209,6 +214,7 @@ map_saver:
 # Route planner. Makes a path in regard to known obstacles
 planner_server:
   ros__parameters:
+    transform_tolerance: 0.5
     expected_planner_frequency: 20.0
     use_sim_time: False
     planner_plugins: ["GridBased"]
@@ -226,6 +232,7 @@ planner_server_rclcpp_node:
 # along the planned route
 behavior_server:
   ros__parameters:
+    transform_tolerance: 0.5
     local_costmap_topic: local_costmap/costmap_raw
     global_costmap_topic: global_costmap/costmap_raw
     local_footprint_topic: local_costmap/published_footprint
@@ -260,6 +267,7 @@ waypoint_follower:
 # More advanced collision monitor (Stops the robot when an object is within radius)
 collision_monitor:
   ros__parameters:
+    transform_tolerance: 0.5
     use_sim_time: False
     base_frame_id: "base_link"
     odom_frame_id: "odom"

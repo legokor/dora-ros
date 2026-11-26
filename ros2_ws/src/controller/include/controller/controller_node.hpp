@@ -5,7 +5,6 @@
 
 #include "rclcpp/node.hpp"
 
-#include "geometry_msgs/msg/twist.hpp"
 #include "geometry_msgs/msg/twist_stamped.hpp"
 
 #include <thread>
@@ -34,13 +33,13 @@ private:
     std::thread io_thread;
 
 	// Ros subscriptions and Publishers
-    rclcpp::Subscription<geometry_msgs::msg::Twist>::SharedPtr velocity_subscriber;
+    rclcpp::Subscription<geometry_msgs::msg::TwistStamped>::SharedPtr velocity_subscriber;
     rclcpp::Publisher<geometry_msgs::msg::TwistStamped>::SharedPtr twist_publisher;
 
 	/* Receives a Twist message, then sends velocity data to the firmware through uart
 	 * @param msg: The pointer of the Twist message
 	*/
-    void sendTwist(const geometry_msgs::msg::Twist::SharedPtr& msg);
+    void sendTwist(const geometry_msgs::msg::TwistStamped::SharedPtr& msg);
     
     /* Publishes a TwistStamped message from the SpeedData message received from the
      * handleReceivedMessage function.

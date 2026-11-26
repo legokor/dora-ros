@@ -2,12 +2,12 @@
 #define KEYMOV
 
 #include "rclcpp/node.hpp"
-#include "geometry_msgs/msg/twist.hpp"
+#include "geometry_msgs/msg/twist_stamped.hpp"
 #include "teleop_control/msg/key_input_msg.hpp"
 #include <cmath>
 
 using KeyMsg = teleop_control::msg::KeyInputMsg;
-using Twist = geometry_msgs::msg::Twist;
+using TwistStamped = geometry_msgs::msg::TwistStamped;
 
 using namespace rclcpp;
 
@@ -23,7 +23,7 @@ using namespace rclcpp;
 class KeyMovementNode : public Node {
 	// ROS tools
     Subscription<KeyMsg>::SharedPtr key_subscriber;
-    Publisher<Twist>::SharedPtr movement_publisher;
+    Publisher<TwistStamped>::SharedPtr movement_publisher;
     TimerBase::SharedPtr timer;
     
     // Parameters

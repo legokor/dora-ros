@@ -10,7 +10,10 @@
   <let name="config_file" value="$(find-pkg-share controller)/res/dora_config.rviz" />
   <let name="urdf" value="$(command 'xacro $(var xacro_file)')" />
 	
-  <node pkg="controller" exec="controller" name="controller"/>
+  <node pkg="controller" exec="controller" name="controller">
+     <param name="movement_scale" value="0.05782" />
+     <param name="rotation_scale" value="0.02782" />
+  </node>
 
   <node pkg="joint_state_publisher" exec='joint_state_publisher'
     name='joint_state_publisher'>

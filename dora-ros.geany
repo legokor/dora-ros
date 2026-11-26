@@ -31,14 +31,15 @@ long_line_column=100
 current_page=3
 FILE_NAME_0=68;None;0;EUTF-8;1;1;0;%2Fhome%2Ftower69%2FProjektek%2Fdora-ros%2F.gitignore;0;4
 FILE_NAME_1=235;Sh;0;EUTF-8;1;1;0;%2Fhome%2Ftower69%2FProjektek%2Fdora-ros%2Fscripts%2Finstall-WSL-Ubuntu.sh;0;4
-FILE_NAME_2=2646;Sh;0;EUTF-8;1;1;0;%2Fhome%2Ftower69%2FProjektek%2Fdora-ros%2Fscripts%2Finstall-dev.sh;0;4
-FILE_NAME_3=0;Sh;0;EUTF-8;1;1;0;%2Fhome%2Ftower69%2FProjektek%2Fdora-ros%2Fscripts%2Finstall-dora.sh;0;4
+FILE_NAME_2=2554;Sh;0;EUTF-8;1;1;0;%2Fhome%2Ftower69%2FProjektek%2Fdora-ros%2Fscripts%2Finstall-dev.sh;0;4
+FILE_NAME_3=2123;C++;0;EUTF-8;1;1;0;%2Fhome%2Ftower69%2FProjektek%2Fdora-ros%2Fros2_ws%2Fsrc%2Fdistance_control%2Fsrc%2Fdistance_control.cpp;0;4
+FILE_NAME_4=0;XML;0;EUTF-8;1;1;0;%2Fhome%2Ftower69%2FProjektek%2Fdora-ros%2Fros2_ws%2Fsrc%2Fdistance_control%2Flaunch%2Flaunch_dis_control.xml;0;4
 
 [VTE]
 last_dir=/home/tower69
 
 [prjorg]
-expanded_paths=/home/tower69/Projektek/dora-ros/ros2_ws/src/controller/include/controller;/home/tower69/Projektek/dora-ros/ros2_ws/src/controller/launch;/home/tower69/Projektek/dora-ros/scripts;
+expanded_paths=/home/tower69/Projektek/dora-ros/docker;/home/tower69/Projektek/dora-ros/ros2_ws/src/controller/include/controller;/home/tower69/Projektek/dora-ros/ros2_ws/src/controller/launch;/home/tower69/Projektek/dora-ros/ros2_ws/src/distance_control/launch;/home/tower69/Projektek/dora-ros/ros2_ws/src/distance_control/src;/home/tower69/Projektek/dora-ros/ros2_ws/src/dora_navigation;/home/tower69/Projektek/dora-ros/scripts;
 source_patterns=*.c;*.C;*.cpp;*.cxx;*.c++;*.cc;*.m;
 header_patterns=*.h;*.H;*.hpp;*.hxx;*.h++;*.hh;
 ignored_dirs_patterns=.*;CVS;
