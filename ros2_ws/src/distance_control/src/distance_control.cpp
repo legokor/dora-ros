@@ -33,17 +33,14 @@ void Distance_Control_Node::ProcessLaserScan(LaserScan::SharedPtr& msg) {
         i++;
     }
     
-    std::complex<float> avgMoveVec = std::polar(0.0f, 0.0f);
-    if (pointCount != 0) {
-		std::complex<float> avgMoveVec = sumDir / ((float) pointCount);
-		avgMoveVec *= TransformSpeed(abs(avgMoveVec))/abs(avgMoveVec);
-	}
+    std::complex<float> avgMoveVec = sumDir / ((float) pointCount + 1.0f);
+    avgMoveVec *= TransformSpeed(abs(avgMoveVec))/abs(avgMoveVec);
     
     SendTwist(avgMoveVec.real(), avgMoveVec.imag());
 }
 
 inline float Distance_Control_Node::TransformSpeed(float distance) {
-    float speedScale = std::clamp((distance-minDistance)/(maxDistance-minDistance), 0.0f, 1.0f)-1.0f;
+    float speedScale = 1.0f-std::clamp((distance-minDistance)/(maxDistance-minDistance), 0.0f, 1.0f);
     // Clearing drift at low values
     if (abs(speedScale) < clearLimit) speedScale = 0.0f;
     return speedScale;
@@ -52,11 +49,16 @@ inline float Distance_Control_Node::TransformSpeed(float distance) {
 void Distance_Control_Node::SendTwist(float xDir, float yDir) {
     auto msg = TwistStamped();
     
-    if (abs(xDir) < clearLimit) xDir = 0.0f;
-    if (abs(yDir) < clearLimit) yDir = 0.0f;
+    if (!std::isfinite(xDir)) xDir = 0.0f;
+    if (!std::isfinite(yDir)) yDir = 0.0f;
     
-    msg.twist.linear.x = xDir;
-    msg.twist.linear.y = yDir;
+    if (abs(xDir) < clearLimit) xDir = +0.0f;
+    if (abs(yDir) < clearLimit) yDir = +0.0f;
+    
+    
+    
+    msg.twist.linear.x = -xDir;
+    msg.twist.linear.y = -yDir;
     
     twist_publisher->publish(msg);
 }
